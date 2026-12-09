@@ -121,6 +121,7 @@ public class JetpackUpgrade extends AbstractUpgrade {
         JetpackHandler handler = JetpackManager.getJetpackHandler(player);
         handler.endHovering(false);
         handler.flyingOnKeyRelease();
+        handler.processPlayerInputPacket(0f, 0f);
         player.setNoGravity(false);
 
         PacketDistributor.sendToPlayer((ServerPlayer) player, new JetpackStateResetPacket());

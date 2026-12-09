@@ -881,6 +881,8 @@ public class JetpackHandler {
         isJumping = false;
         isHovering = false;
         hoverHeight = 0;
+        forward = 0f;
+        left = 0f;
         playedSoundThisJump = false;
         lastRuntime = 0;
         airGaugeLastCleared = 0;

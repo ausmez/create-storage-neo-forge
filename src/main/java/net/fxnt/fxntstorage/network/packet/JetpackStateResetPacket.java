@@ -1,6 +1,7 @@
 package net.fxnt.fxntstorage.network.packet;
 
 import net.fxnt.fxntstorage.FXNTStorage;
+import net.fxnt.fxntstorage.backpack.upgrade.jetpack.JetpackHandler;
 import net.fxnt.fxntstorage.backpack.upgrade.jetpack.JetpackManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -24,8 +25,10 @@ public record JetpackStateResetPacket() implements CustomPacketPayload {
     public void handle(final IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof Player player) {
-                JetpackManager.getJetpackHandler(player).endHovering(false);
-                JetpackManager.getJetpackHandler(player).flyingOnKeyRelease();
+                JetpackHandler handler = JetpackManager.getJetpackHandler(player);
+                handler.endHovering(false);
+                handler.flyingOnKeyRelease();
+                handler.processPlayerInputPacket(0f, 0f);
             }
         });
     }

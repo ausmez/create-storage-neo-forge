@@ -95,21 +95,29 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public static void onMovementInputUpdate(MovementInputUpdateEvent event) {
+        Player player = event.getEntity();
+
+        if (!BackpackHelper.isWearingBackpack(player)) {
+            lastForwardImpulse = -99;
+            lastLeftImpulse = -99;
+            return;
+        }
+        ItemStack backpack = BackpackHelper.getEquippedBackpackStack(player);
+        if (!UpgradeHelper.hasActiveUpgrade(
+                BackpackContainer.Cache.getOrCreateWornBackpack(player, backpack).getItemHandler(),
+                UpgradeType.FLIGHT)) {
+            lastForwardImpulse = -99;
+            lastLeftImpulse = -99;
+            return;
+        }
+
         Vec2 movement = event.getInput().getMoveVector();
         float forwardImpulse = movement.y;
         float leftImpulse = movement.x;
 
-        Player player = event.getEntity();
-
         if (forwardImpulse != lastForwardImpulse || leftImpulse != lastLeftImpulse) {
             lastForwardImpulse = forwardImpulse;
             lastLeftImpulse = leftImpulse;
-
-            if (!BackpackHelper.isWearingBackpack(player)) return;
-            ItemStack backpack = BackpackHelper.getEquippedBackpackStack(player);
-            if (!UpgradeHelper.hasActiveUpgrade(
-                    BackpackContainer.Cache.getOrCreateWornBackpack(player, backpack).getItemHandler(),
-                    UpgradeType.FLIGHT)) return;
 
             PacketDistributor.sendToServer(new PlayerInputPacket(forwardImpulse, -leftImpulse));
             JetpackManager.getJetpackHandler(player).processPlayerInputPacket(forwardImpulse, -leftImpulse);
